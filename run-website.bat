@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+set "PORT=8081"
 
 if defined JAVA_HOME (
   set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
@@ -24,7 +25,7 @@ if errorlevel 1 (
 
 echo.
 echo SettleMate is starting. Keep this window open while using the website.
-echo Open http://localhost:8080 in your browser.
+echo Open http://localhost:8081 in your browser.
 echo Close this window to stop the website.
 echo.
 "%JAVA_EXE%" --add-modules jdk.httpserver -cp out com.expensesplitter.WebApp
