@@ -2,3 +2,5 @@ out/
 *.class
 *.bin
 *.tmp
+.env
+/data/

@@ -1,63 +1,71 @@
-# SettleMate — Expense Sharing & Settlement
+# SettleMate
 
-A dependency-free Core Java command-line app for tracking shared group expenses and calculating who owes whom. It uses exact integer cents for money, saves data between runs, supports unequal splits, and suggests a small set of repayments to settle a group's balance.
+SettleMate is a shared-expense website backed by a dependency-free Core Java service. Create groups, add people, log expenses, split by equal shares or exact amounts, and record suggested repayments. Amounts are stored as integer cents to avoid floating-point money errors.
 
 ## Features
 
-- Create multiple groups and add members
-- Record who paid and split expenses equally, among selected members, or by exact shares
-- View expense history and each member's net balance
-- Generate simplified repayment suggestions
-- Record repayments and recalculate balances
-- Persist data locally using a versioned binary format and atomic file replacement
-- Validate user input and avoid floating point arithmetic for stored money
-- No third-party dependencies or frameworks
+- Responsive browser interface for desktop and mobile
+- Multiple groups, people, expenses, and repayment history
+- Equal, selected-member, and exact-amount splits
+- Live group balances and simplified repayment suggestions
+- Currency display preference (INR, USD, EUR, GBP, CAD, AUD)
+- Local persistent storage with atomic writes
+- Optional shared-password access gate for a private deployment
+- Built-in Java HTTP server; no framework or runtime library dependencies
 
-## Requirements
+## Run the website locally
 
-- JDK 17 or newer
-- Windows, macOS, or Linux terminal
-
-## Run
-
-From the project root, compile and launch:
+Install JDK 17 or newer. From the project root:
 
 ```bash
-javac -d out src/main/java/com/expensesplitter/ExpenseSplitter.java
+javac --add-modules jdk.httpserver -d out src/main/java/com/expensesplitter/ExpenseSplitter.java src/main/java/com/expensesplitter/WebApp.java
+java --add-modules jdk.httpserver -cp out com.expensesplitter.WebApp
+```
+
+Then open [http://localhost:8080](http://localhost:8080). The website saves to `~/.expense-splitter/data.bin` by default. To choose another file:
+
+```powershell
+$env:DATA_FILE = (Join-Path (Get-Location) 'settlemate.bin')
+java --add-modules jdk.httpserver -cp out com.expensesplitter.WebApp
+```
+
+The earlier terminal version is still available:
+
+```bash
 java -cp out com.expensesplitter.ExpenseSplitter
 ```
 
-The app stores data at `~/.expense-splitter/data.bin` by default. To choose a different data file, pass its path:
+## Local container run
 
 ```bash
-java -cp out com.expensesplitter.ExpenseSplitter ./my-expenses.bin
+docker build -t settlemate .
+docker run --rm -p 8080:8080 -e APP_PASSWORD='use-a-long-private-password' -v settlemate-data:/data settlemate
 ```
 
-On Windows PowerShell, the same commands work with `;` in place of `:` only if adding a classpath entry; the launch command above has no classpath separator.
+Open [http://localhost:8080](http://localhost:8080). The container requires an app password, and the named volume keeps data between container restarts.
 
-## Example workflow
+## Free deployment on Railway
 
-1. Create a group such as `Goa Trip`.
-2. Add the people in the group.
-3. Add expenses with an assigned payer and choose an equal, selected-member, or exact split.
-4. Open **Balances** to see who should pay or receive money.
-5. Open **Settlement suggestions** to calculate proposed transfers.
-6. Once a payment happens, record it under **Record repayment**.
+The Dockerfile runs the Java website and listens on Railway's `PORT`. For the Free plan, create one service from this repository and:
 
-## Data and design notes
+1. Select the Dockerfile build.
+2. Attach the plan's included volume at `/data` so `settlemate.bin` survives service restarts.
+3. Set `APP_PASSWORD` to a private password of at least 12 characters. The application refuses to start without it in the deployment container.
+4. Keep the service on the Free plan and do not upgrade it. Railway's current Free plan includes $1 of monthly usage, a single 0.5 GB volume, and sleeps idle services; the service stops when it runs out of included usage. No credit card is required for the Free plan. See [Railway's Free plan](https://docs.railway.com/pricing/free-plan).
 
-The store contains group, member, expense, split, and repayment records. It writes a temporary file first and then replaces the prior data file, reducing the chance of a partial write. Amounts are kept as integer cents, and equal splits assign any leftover cents deterministically to the first members in the group's member list.
+Free hosting is suitable for a portfolio demo and light personal use, not a guaranteed always-on service. The first visit after idle time can take a while to wake the service. The app uses one shared password, not separate user accounts; share the password only with people who should see and edit this group's expense data.
 
-Settlement suggestions use a greedy creditor/debtor matching algorithm. This produces valid transfers with at most `creditors + debtors - 1` transfers; it is not intended as a globally optimized solver for every possible preference or transaction fee.
+## Data safety
 
-## Limitations
-
-- This is a local single-user application; the binary data file is not encrypted or synchronized.
-- The app is a terminal program, with no web or mobile interface.
-- Back up the data file before making manual changes; it is an application-owned binary format.
+Local data is written to the path in `DATA_FILE`. Railway's service filesystem is temporary, so configure the persistent volume before recording real expenses. Back up `settlemate.bin` periodically. The data file contains names and expense history and is not encrypted; the shared app password protects the web interface, not the file itself.
 
 ## Project structure
 
 ```text
-src/main/java/com/expensesplitter/ExpenseSplitter.java
+src/main/java/com/expensesplitter/ExpenseSplitter.java  # Domain logic, persistence, CLI
+src/main/java/com/expensesplitter/WebApp.java           # Java HTTP and JSON API
+src/main/resources/web/index.html                       # Browser interface
+src/main/resources/web/styles.css                       # Responsive styling
+src/main/resources/web/app.js                           # Browser interactions
+Dockerfile                                               # Container build for deployment
 ```

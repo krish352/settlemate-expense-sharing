@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163c31">
+  <meta name="description" content="SettleMate keeps shared expenses clear, fair, and easy to settle.">
+  <title>SettleMate — Shared expenses, settled simply</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="loginGate" class="login-gate hidden">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark brand-mark-large"><span>↗</span></div>
+      <p class="eyebrow">YOUR PRIVATE SPACE</p>
+      <h1>Welcome back.</h1>
+      <p class="muted">Enter your shared app password to open SettleMate.</p>
+      <label for="loginPassword">App password</label>
+      <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+      <button class="button button-primary button-full" type="submit">Unlock SettleMate <span>→</span></button>
+      <p id="loginError" class="form-error" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="SettleMate home">
+        <span class="brand-mark"><span>↗</span></span>
+        <span class="brand-name">settle<span>mate</span></span>
+      </a>
+      <div class="sidebar-section">
+        <p class="sidebar-label">WORKSPACE</p>
+        <button class="nav-item nav-item-active" type="button"><span class="nav-icon">⌂</span>Overview</button>
+        <div class="sidebar-group-heading"><span class="sidebar-label">YOUR GROUPS</span><button id="sideCreateGroup" class="icon-button icon-button-light" aria-label="Create group" title="Create group">+</button></div>
+        <div id="groupNav" class="group-nav"></div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><span class="privacy-icon">✳</span><div><strong>Clear by design</strong><p>Everyone can see where the numbers come from.</p></div></div>
+        <div class="sidebar-footer"><span class="status-dot"></span><span>Saved as you go</span><button id="logoutButton" class="logout-button hidden" type="button">Lock</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumbGroup">Overview</strong></div>
+        <div class="topbar-actions"><span class="saved-indicator"><span class="status-dot"></span> Up to date</span><select id="currencySelect" class="currency-select" aria-label="Currency"><option value="INR">₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option><option value="CAD">$ CAD</option><option value="AUD">$ AUD</option></select><div class="avatar">S</div></div>
+      </header>
+
+      <section class="page-heading">
+        <div><p class="eyebrow">A LITTLE LESS AWKWARD</p><h1>Shared expenses,<br class="mobile-break"> <span>settled simply.</span></h1><p class="heading-copy">Keep the plans, the people, and the paybacks in one happy place.</p></div>
+        <div class="heading-actions"><button id="addPersonButton" class="button button-secondary" type="button"><span class="button-symbol">＋</span> Add people</button><button id="addExpenseButton" class="button button-primary" type="button"><span class="button-symbol">＋</span> Add an expense</button></div>
+      </section>
+
+      <section id="emptyState" class="empty-state hidden">
+        <div class="empty-art"><span class="empty-sun">✳</span><span class="empty-ticket">↗</span><span class="empty-coin">₹</span></div>
+        <p class="eyebrow">START WITH A GROUP</p><h2>Good plans are better shared.</h2><p>Create a group, add your people, and let SettleMate handle the math.</p><button id="emptyCreateGroup" class="button button-primary" type="button">Create your first group <span>→</span></button>
+      </section>
+
+      <div id="dashboard" class="dashboard hidden">
+        <section class="group-banner">
+          <div class="group-banner-main"><div class="group-symbol">✳</div><div><p class="eyebrow">CURRENT GROUP</p><div class="group-title-line"><h2 id="groupTitle">Group</h2><button id="groupPickerButton" class="group-switch" type="button" aria-label="Choose group">⌄</button></div><p id="groupMeta" class="group-meta"></p></div></div>
+          <div class="banner-total"><span>Group total</span><strong id="groupTotal">₹0</strong><span id="groupCount">0 shared expenses</span></div>
+        </section>
+
+        <section class="stats-grid" aria-label="Group summary">
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Total shared</span><span class="stat-icon stat-icon-green">↗</span></div><strong id="statShared" class="stat-value">₹0</strong><span class="stat-note">Across this group</span></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">People</span><span class="stat-icon stat-icon-lilac">♧</span></div><strong id="statPeople" class="stat-value">0</strong><span class="stat-note">In this group</span></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">To settle</span><span class="stat-icon stat-icon-peach">⇄</span></div><strong id="statSettle" class="stat-value">₹0</strong><span class="stat-note">Current open balances</span></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Activity</span><span class="stat-icon stat-icon-blue">⌁</span></div><strong id="statActivity" class="stat-value">0</strong><span class="stat-note">Expenses and repayments</span></article>
+        </section>
+
+        <section class="content-grid">
+          <div class="left-column">
+            <article class="panel balances-panel">
+              <div class="panel-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Everyone’s balance</h2></div><button id="refreshButton" class="icon-button" title="Refresh" aria-label="Refresh">↻</button></div>
+              <div id="balanceList" class="balance-list"></div>
+            </article>
+            <article class="panel activity-panel">
+              <div class="panel-heading"><div><p class="eyebrow">THE PAPER TRAIL</p><h2>Recent activity</h2></div><span id="activityCount" class="small-count"></span></div>
+              <div id="activityList" class="activity-list"></div>
+            </article>
+          </div>
+          <div class="right-column">
+            <article class="settle-card">
+              <div class="settle-card-header"><span class="settle-mark">↔</span><div><p class="eyebrow">THE EASY PART</p><h2>Settle up</h2></div></div>
+              <p class="settle-intro">A few simple transfers can bring everyone back to zero.</p>
+              <div id="settlementList" class="settlement-list"></div>
+              <div id="settledMessage" class="settled-message hidden"><span>✓</span><div><strong>All square.</strong><p>Everyone’s settled up. Go make another good memory.</p></div></div>
+              <p class="settle-footnote">Suggestions minimize the number of repayments.</p>
+            </article>
+            <article class="panel people-panel">
+              <div class="panel-heading"><div><p class="eyebrow">THE CREW</p><h2>Your people</h2></div><button id="peopleAddButton" class="icon-button" aria-label="Add a person" title="Add a person">+</button></div>
+              <div id="peopleList" class="people-list"></div>
+              <button id="peopleAddText" class="text-button" type="button">＋ Add someone to the group</button>
+            </article>
+            <div class="tip-card"><span class="tip-sparkle">✦</span><p><strong>Little tip</strong><br>Log expenses as they happen. Future-you will appreciate it.</p></div>
+          </div>
+        </section>
+      </div>
+      <footer class="page-footer"><span>SettleMate</span><span>Thoughtful math for good times.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="createGroupDialog" class="dialog"><form id="createGroupForm" method="dialog"><button class="dialog-close" value="cancel" aria-label="Close">×</button><p class="eyebrow">NEW PLANS</p><h2>Create a group</h2><p class="muted">Give this crew a name. You can add people next.</p><label for="newGroupName">Group name</label><input id="newGroupName" name="name" maxlength="80" placeholder="e.g. Weekend in Goa" required><div class="dialog-actions"><button class="button button-secondary" value="cancel">Cancel</button><button class="button button-primary" type="submit">Create group <span>→</span></button></div></form></dialog>
+
+  <dialog id="addMemberDialog" class="dialog"><form id="addMemberForm" method="dialog"><button class="dialog-close" value="cancel" aria-label="Close">×</button><p class="eyebrow">THE MORE THE MERRIER</p><h2>Add a person</h2><p class="muted">Add someone to <strong id="memberGroupName">this group</strong>.</p><label for="newMemberName">Their name</label><input id="newMemberName" name="name" maxlength="80" placeholder="e.g. Aanya" required><div class="dialog-actions"><button class="button button-secondary" value="cancel">Cancel</button><button class="button button-primary" type="submit">Add person <span>→</span></button></div></form></dialog>
+
+  <dialog id="addExpenseDialog" class="dialog dialog-wide"><form id="addExpenseForm" method="dialog"><button class="dialog-close" value="cancel" aria-label="Close">×</button><p class="eyebrow">LOG IT WHILE IT’S FRESH</p><h2>Add an expense</h2><p class="muted">No spreadsheets. Just the important bits.</p><div class="form-grid"><div class="field-full"><label for="expenseDescription">What was it for?</label><input id="expenseDescription" name="description" maxlength="120" placeholder="Dinner, groceries, train tickets…" required></div><div><label for="expenseAmount">Total amount</label><div class="amount-input"><span id="amountCurrency">₹</span><input id="expenseAmount" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required></div></div><div><label for="expensePayer">Paid by</label><select id="expensePayer" name="payerId" required></select></div><div class="field-full"><label for="splitMode">How should it be split?</label><select id="splitMode" name="splitMode"><option value="equal">Equally with everyone</option><option value="selected">Equally among selected people</option><option value="exact">Enter exact shares</option></select></div><div id="splitControls" class="field-full split-controls"></div></div><p id="expenseError" class="form-error" role="alert"></p><div class="dialog-actions"><button class="button button-secondary" value="cancel">Cancel</button><button class="button button-primary" type="submit">Save expense <span>→</span></button></div></form></dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

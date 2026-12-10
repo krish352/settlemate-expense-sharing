@@ -24,10 +24,10 @@ import java.util.UUID;
 public final class ExpenseSplitter {
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private final Scanner input = new Scanner(System.in);
-    private final Path dataFile;
-    private final List<ExpenseGroup> groups;
+    final Path dataFile;
+    final List<ExpenseGroup> groups;
 
-    private ExpenseSplitter(Path dataFile) throws IOException {
+    ExpenseSplitter(Path dataFile) throws IOException {
         this.dataFile = dataFile;
         this.groups = Store.load(dataFile);
     }
@@ -214,7 +214,7 @@ public final class ExpenseSplitter {
         System.out.println("Repayment recorded and balances updated.");
     }
 
-    private Map<String, Long> balances(ExpenseGroup group) {
+    Map<String, Long> balances(ExpenseGroup group) {
         Map<String, Long> net = new LinkedHashMap<>();
         for (Member m : group.members) net.put(m.id, 0L);
         for (Expense e : group.expenses) {
@@ -228,7 +228,7 @@ public final class ExpenseSplitter {
         return net;
     }
 
-    private List<Transfer> settle(Map<String, Long> balances) {
+    List<Transfer> settle(Map<String, Long> balances) {
         List<Balance> creditors = new ArrayList<>(), debtors = new ArrayList<>();
         balances.forEach((id, amount) -> {
             if (amount > 0) creditors.add(new Balance(id, amount));
@@ -250,7 +250,7 @@ public final class ExpenseSplitter {
         return result;
     }
 
-    private String memberName(ExpenseGroup group, String id) {
+    String memberName(ExpenseGroup group, String id) {
         return group.members.stream().filter(m -> m.id.equals(id)).map(m -> m.name).findFirst().orElse("Unknown member");
     }
 
@@ -291,20 +291,22 @@ public final class ExpenseSplitter {
     }
 
     private String ask(String prompt) { System.out.print(prompt); return input.nextLine(); }
-    private String money(long cents) { return String.format(Locale.ROOT, "%.2f", cents / 100.0); }
+    String money(long cents) { return String.format(Locale.ROOT, "%.2f", cents / 100.0); }
 
-    private void save() {
-        try { Store.save(dataFile, groups); }
+    void save() {
+        try { persist(); }
         catch (IOException e) { System.err.println("Could not save data: " + e.getMessage()); }
     }
 
-    private record Member(String id, String name) { }
-    private record Expense(String description, String paidBy, long total, Map<String, Long> shares, String when) { }
-    private record Payment(String from, String to, long amount, String when) { }
-    private record Balance(String id, long amount) { }
-    private record Transfer(String from, String to, long amount) { }
+    void persist() throws IOException { Store.save(dataFile, groups); }
 
-    private static final class ExpenseGroup {
+    record Member(String id, String name) { }
+    record Expense(String description, String paidBy, long total, Map<String, Long> shares, String when) { }
+    record Payment(String from, String to, long amount, String when) { }
+    record Balance(String id, long amount) { }
+    record Transfer(String from, String to, long amount) { }
+
+    static final class ExpenseGroup {
         final String id;
         final String name;
         final List<Member> members = new ArrayList<>();
@@ -314,7 +316,7 @@ public final class ExpenseSplitter {
     }
 
     /** Versioned binary store: writes to a temp file and atomically replaces the data file. */
-    private static final class Store {
+    static final class Store {
         private static final int MAGIC = 0x45585053;
         private static final int VERSION = 1;
         private static final int MAX_ITEMS = 1_000_000;
