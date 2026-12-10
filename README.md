@@ -15,7 +15,9 @@ SettleMate is a shared-expense website backed by a dependency-free Core Java ser
 
 ## Run the website locally
 
-Install JDK 17 or newer. From the project root:
+Install JDK 17 or newer. On Windows, double-click `run-website.bat`, keep its window open, and visit [http://localhost:8080](http://localhost:8080).
+
+Or start it from the project root:
 
 ```bash
 javac --add-modules jdk.httpserver -d out src/main/java/com/expensesplitter/ExpenseSplitter.java src/main/java/com/expensesplitter/WebApp.java
